@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viaje Só, Viaje Segura</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        },
+                        accent: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- AOS (Animate on Scroll) CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Phosphor Icons (Alternative to Lucide for CDN usage) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased overflow-x-hidden">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/80 backdrop-blur-md shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white">
+                        <i class="ph-bold ph-airplane-in-flight text-xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl bg-clip-text text-transparent bg-gradient-to-r from-primary-700 to-primary-500 tracking-tight">Viaje Só.</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#destinos" class="text-gray-600 hover:text-primary-600 font-medium transition-colors">Destinos</a>
+                    <a href="#mapa" class="text-gray-600 hover:text-primary-600 font-medium transition-colors">Mapa de Segurança</a>
+                    <a href="#hospedagens" class="text-gray-600 hover:text-primary-600 font-medium transition-colors">Hospedagens</a>
+                    <a href="#dicas" class="text-gray-600 hover:text-primary-600 font-medium transition-colors">Dicas</a>
+                </div>
+                
+                <!-- Actions -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-primary-600 transition-colors">
+                        <i class="ph ph-magnifying-glass text-2xl"></i>
+                    </button>
+                    <button class="text-primary-600 font-medium hover:text-primary-700 transition-colors px-4 py-2">
+                        Entrar
+                    </button>
+                    <button class="bg-primary-600 hover:bg-primary-700 text-white font-medium px-6 py-2 rounded-full transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                        Começar
+                    </button>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button class="text-gray-600 hover:text-primary-600" id="mobile-menu-btn">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <div class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background decorative elements -->
+        <div class="absolute top-0 right-0 -z-10 w-[800px] h-[800px] bg-primary-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+        <div class="absolute top-0 left-[-200px] -z-10 w-[600px] h-[600px] bg-accent-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Text Content -->
+                <div data-aos="fade-up" data-aos-duration="1000">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 text-primary-700 font-medium text-sm mb-6 border border-primary-100 shadow-sm">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-primary-500"></span>
+                        </span>
+                        A primeira plataforma para viajantes independentes
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
+                        Explore o Brasil com <br/> 
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-accent-500">Liberdade e Segurança</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-lg leading-relaxed">
+                        Encontre destinos focados no bem-estar feminino, compare estatísticas de segurança, e conecte-se com uma rede de mulheres viajantes apaixonadas.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#mapa-ancora" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-8 py-4 rounded-full transition-all shadow-lg shadow-primary-500/30 flex items-center justify-center gap-2 group">
+                            Descobrir Destinos 
+                            <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <button onclick="openModal()" class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-semibold px-8 py-4 rounded-full transition-all shadow-sm flex items-center justify-center gap-2">
+                            <i class="ph-fill ph-play-circle text-primary-500 text-xl"></i>
+                            Como Funciona
+                        </button>
+                    </div>
+                    
+                    <div class="mt-10 flex items-center gap-4">
+                        <div class="flex -space-x-3">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100&h=100" alt="Avatar">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100&h=100" alt="Avatar">
+                            <img class="w-10 h-10 rounded-full border-2 border-white object-cover" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&q=80&w=100&h=100" alt="Avatar">
+                        </div>
+                        <div class="text-sm font-medium text-gray-600">
+                            <span class="text-gray-900 font-bold">+10k mulheres</span> já planejam suas viagens ríquidas de experiências conosco.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Image / Interactive Element -->
+                <div class="relative" data-aos="zoom-in" data-aos-duration="1200" data-aos-delay="200">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/5] md:aspect-auto md:h-[600px]">
+                        <img src="https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&q=80&w=800&h=1000" alt="Mulher viajando feliz" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-gray-900/60 via-gray-900/0 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 right-6 text-white">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-accent-500 text-xs font-bold px-2 py-1 rounded uppercase tracking-wider">Destino Seguro 2026</span>
+                            </div>
+                            <h3 class="text-2xl font-bold">Chapada Diamantina, BA</h3>
+                            <div class="flex items-center gap-4 mt-2 text-sm text-gray-200">
+                                <span class="flex items-center gap-1"><i class="ph-fill ph-star text-yellow-400"></i> 4.9/5 Avaliação feminina</span>
+                                <span class="flex items-center gap-1"><i class="ph-bold ph-shield-check text-green-400"></i> Local monitorado</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Cards -->
+                    <div class="absolute -left-6 top-1/4 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 animate-float">
+                        <div class="w-12 h-12 rounded-full bg-accent-100 flex items-center justify-center text-accent-600">
+                            <i class="ph-fill ph-shield-check text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">Índice de Segurança</p>
+                            <p class="font-bold text-gray-900 text-lg">94% Positivo</p>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute -right-6 bottom-1/3 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 animate-float animation-delay-1500">
+                         <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600">
+                            <i class="ph-fill ph-map-pin text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium uppercase">Destinos Mapeados</p>
+                            <p class="font-bold text-gray-900 text-lg">+50 Cidades</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Interactive Map & Destinations Section -->
+    <section id="destinos" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16" data-aos="fade-up">
+                <h2 class="text-primary-600 font-semibold tracking-wide uppercase text-sm mb-2">Explore com Segurança</h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Destinos Verificados por Mulheres</h3>
+                <p class="text-gray-600 text-lg">Selecionamos destinos com base nas avaliações reais de nossa comunidade sobre segurança e infraestrutura para viajantes sozinhas.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Map Column -->
+                <div class="col-span-1 lg:col-span-2 bg-gray-50 p-4 rounded-3xl border border-gray-100 shadow-sm" data-aos="fade-right" id="mapa-ancora">
+                    <div class="flex items-center justify-between mb-4 px-2">
+                        <h4 class="font-bold text-gray-900 text-lg flex items-center gap-2"><i class="ph-bold ph-map-trifold text-primary-500"></i> Mapa de Segurança Relativa</h4>
+                        <div class="text-sm font-medium text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200">
+                            Atualizado há 1 h
+                        </div>
+                    </div>
+                    <!-- Leaflet map container -->
+                    <div id="map-container" class="w-full h-[400px] md:h-[500px] rounded-2xl overflow-hidden shadow-inner bg-gray-200 relative z-0"></div>
+                </div>
+                
+                <!-- Destination List Column -->
+                <div class="col-span-1 flex flex-col gap-6" data-aos="fade-left" id="destinations-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estatísticas de Segurança Section -->
+    <section id="estatisticas" class="py-20 bg-primary-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Transparência em Segurança</h2>
+                    <p class="text-gray-600 mb-6 text-lg">Trabalhamos com dados reais e colaborativos para exibir índices de segurança confiáveis. Nossos destinos recomendados mantêm os menores índices de ocorrências para mulheres viajantes no Brasil.</p>
+                    <div class="flex flex-col gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-primary-100 flex items-center gap-4">
+                            <i class="ph-fill ph-check-circle text-primary-500 text-3xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Monitoramento Contínuo</h4>
+                                <p class="text-sm text-gray-500">Dados atualizados mensalmente.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-primary-100 flex items-center gap-4">
+                            <i class="ph-fill ph-users text-primary-500 text-3xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Comunidade Ativa</h4>
+                                <p class="text-sm text-gray-500">Milhares de relatos verificados.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl shadow-lg border border-gray-100" data-aos="fade-left">
+                    <canvas id="safetyChart" class="w-full h-[300px]"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hospedagens Seguras Section -->
+    <section id="hospedagens" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-gray-100 pb-6" data-aos="fade-up">
+                <div>
+                    <h2 class="text-primary-600 font-semibold tracking-wide uppercase text-sm mb-2">Seu Canto Seguro</h2>
+                    <h3 class="text-3xl font-bold text-gray-900">Hospedagens Verificadas</h3>
+                </div>
+                <div class="mt-4 md:mt-0 flex gap-2">
+                    <button class="px-4 py-2 border border-gray-200 text-gray-600 rounded-full text-sm font-medium hover:bg-gray-50 transition-colors bg-white">Todas</button>
+                    <button class="px-4 py-2 bg-primary-50 text-primary-600 border border-primary-100 rounded-full text-sm font-bold transition-colors">Mais Seguras</button>
+                    <button class="px-4 py-2 border border-gray-200 text-gray-600 rounded-full text-sm font-medium hover:bg-gray-50 transition-colors bg-white">Bem Avaliadas</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="lodgings-list" data-aos="fade-up" data-aos-delay="100">
+                <!-- Preenchido via JS -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="text-primary-600 font-bold hover:text-primary-700 transition-colors gap-2 inline-flex items-center">
+                    Ver todas hospedagens <i class="ph-bold ph-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dicas de Segurança Section -->
+    <section id="dicas" class="py-24 bg-primary-900 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary-800 rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-accent-900 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div data-aos="fade-right">
+                    <h2 class="text-accent-400 font-semibold tracking-wide uppercase text-sm mb-2">Preparação é Diferencial</h2>
+                    <h3 class="text-3xl md:text-5xl font-bold mb-6">Checklist da Viajante Segura</h3>
+                    <p class="text-primary-100 text-lg mb-8 leading-relaxed">
+                        Compilamos as melhores dicas da nossa comunidade para garantir que sua jornada seja inesquecível e livre de imprevistos negativos.
+                    </p>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4 p-4 rounded-xl bg-primary-800/50 border border-primary-700/50 backdrop-blur-sm">
+                            <i class="ph-fill ph-check-circle text-accent-400 text-2xl mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-lg">Compartilhe seu itinerário</h4>
+                                <p class="text-primary-200 text-sm mt-1">Mantenha alguém de confiança informado sobre seus voos, hotéis e planos diários.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 p-4 rounded-xl bg-primary-800/50 border border-primary-700/50 backdrop-blur-sm">
+                            <i class="ph-fill ph-check-circle text-accent-400 text-2xl mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-lg">Pesquise a cultura local</h4>
+                                <p class="text-primary-200 text-sm mt-1">Entenda os costumes, vestimentas adequadas e áreas que devem ser evitadas à noite.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 p-4 rounded-xl bg-primary-800/50 border border-primary-700/50 backdrop-blur-sm">
+                            <i class="ph-fill ph-check-circle text-accent-400 text-2xl mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-lg">Cópias de documentos digitais</h4>
+                                <p class="text-primary-200 text-sm mt-1">Tenha foto do seu passaporte e identidade na nuvem com fácil acesso em caso de perda.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="relative" data-aos="zoom-in">
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=800&h=1000" alt="Mulher com mochila explorando" class="rounded-3xl shadow-2xl border-4 border-primary-800 object-cover aspect-[4/5]">
+                    
+                    <!-- Floating stat -->
+                    <div class="absolute -bottom-6 -left-6 bg-white p-5 rounded-2xl shadow-xl flex items-center gap-4 animate-float">
+                        <div class="w-14 h-14 rounded-full bg-accent-100 flex items-center justify-center text-accent-600">
+                            <i class="ph-fill ph-download-simple text-3xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-900 text-xl">Baixar PDF</p>
+                            <p class="text-sm text-gray-500 font-medium">Guia Completo Grátis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Depoimentos / Comunidade Section -->
+    <section class="py-24 bg-gray-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+             <div class="text-center max-w-2xl mx-auto mb-16" data-aos="fade-up">
+                <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">A Voz da Nossa Comunidade</h3>
+                <p class="text-gray-600 text-lg">Histórias reais de mulheres que superaram o medo e exploraram o mundo de forma independente e segura.</p>
+            </div>
+            
+            <!-- CSS-only Carousel (Horizontal Scroll on Mobile, Grid on Desktop) -->
+            <div class="flex overflow-x-auto lg:grid lg:grid-cols-3 gap-8 pb-8 snap-x snap-mandatory hide-scroll-bar" data-aos="fade-up" data-aos-delay="100">
+                <!-- Card 1 -->
+                <div class="min-w-[85vw] sm:min-w-[400px] lg:min-w-0 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 snap-center">
+                    <div class="flex gap-1 text-yellow-400 mb-6 text-xl">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                    </div>
+                    <p class="text-gray-700 text-lg italic mb-8">"Sempre tive receio de viajar sozinha, mas o mapa de segurança foi fundamental. Fui para a Chapada Diamantina com confiança e encontrei uma rede de apoio incrível!"</p>
+                    <div class="flex items-center gap-4 mt-auto">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-gray-900">Mariana Silva</h4>
+                            <p class="text-sm text-gray-500">Viajou para Bahia</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="min-w-[85vw] sm:min-w-[400px] lg:min-w-0 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 snap-center">
+                    <div class="flex gap-1 text-yellow-400 mb-6 text-xl">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                    </div>
+                    <p class="text-gray-700 text-lg italic mb-8">"O recurso de hospedagens com selo de segurança fez toda a diferença em Floripa. Me senti super acolhida e segura durante todo o trajeto."</p>
+                    <div class="flex items-center gap-4 mt-auto">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-gray-900">Juliana Costa</h4>
+                            <p class="text-sm text-gray-500">Viajou para Santa Catarina</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="min-w-[85vw] sm:min-w-[400px] lg:min-w-0 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 snap-center">
+                    <div class="flex gap-1 text-yellow-400 mb-6 text-xl">
+                        <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star-half"></i>
+                    </div>
+                    <p class="text-gray-700 text-lg italic mb-8">"Seria ótimo ter algo assim antes. Os alertas da comunidade me ajudaram a evitar áreas turísticas que são conhecidas por pequenos furtos à noite."</p>
+                    <div class="flex items-center gap-4 mt-auto">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=100&h=100" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-gray-900">Camila Fontes</h4>
+                            <p class="text-sm text-gray-500">Nômade Digital</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <!-- Branding -->
+                <div class="col-span-1 lg:col-span-1">
+                    <div class="flex-shrink-0 flex items-center gap-2 mb-6 cursor-pointer">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white">
+                            <i class="ph-bold ph-airplane-in-flight text-xl"></i>
+                        </div>
+                        <span class="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-primary-700 to-primary-500 tracking-tight">Viaje Só.</span>
+                    </div>
+                    <p class="text-gray-500 mb-6">Capacitando mulheres a explorar o mundo com segurança, confiança e liberdade.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-instagram-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-twitter-logo text-xl"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-colors">
+                            <i class="ph-fill ph-tiktok-logo text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Links Úteis -->
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-6">Plataforma</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Destinos Seguros</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Mapa de Ocorrências</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Hospedagens Verificadas</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Guia de Preparação</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Comunidade -->
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-6">Comunidade</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Relatar Experiência</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Fórum de Viajantes</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Encontros Locais</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-primary-600 transition-colors">Seja uma Embaixadora</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-6">Novidades</h4>
+                    <p class="text-gray-500 mb-4">Receba dicas de segurança e novos destinos toda semana.</p>
+                    <form class="flex flex-col gap-2">
+                        <input type="email" placeholder="Seu melhor e-mail" class="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors">
+                        <button type="button" class="bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg px-4 py-3 transition-colors">
+                            Inscrever-se
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-100 pt-8 flex flex-col items-center justify-center gap-4 text-center">
+                <div class="text-gray-600 text-sm space-y-1 bg-gray-50 p-4 rounded-xl border border-gray-100 w-full max-w-2xl">
+                    <p class="font-bold text-gray-800">Material desenvolvido no código sem fronteiras:</p>
+                    <p>Desenvolvimento web com IA.</p>
+                    <p>Instrutor: Eliakim Rocha</p>
+                    <p>Data: 18/03/2026</p>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between w-full items-center mt-4">
+                    <p class="text-gray-400 text-xs">© 2026 Viaje Só, Viaje Segura. Todos os direitos reservados.</p>
+                    <div class="flex gap-6 text-xs mt-4 md:mt-0">
+                        <a href="#" class="text-gray-400 hover:text-primary-600 transition-colors">Privacidade</a>
+                        <a href="#" class="text-gray-400 hover:text-primary-600 transition-colors">Termos de Uso</a>
+                        <a href="#" class="text-gray-400 hover:text-primary-600 transition-colors">Contato</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Como Funciona Modal -->
+    <div id="howItWorksModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4 transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-8 relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-900 bg-gray-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+            <div class="w-16 h-16 rounded-full bg-primary-50 text-primary-600 flex items-center justify-center mb-6">
+                <i class="ph-fill ph-shield-check text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">Como Funciona a Nossa Análise?</h3>
+            <p class="text-gray-600 mb-6 leading-relaxed">
+                Nós não lidamos com suposições. A segurança da mulher é algo muito sério. Todo o nosso mapa de calor e selos de segurança de hospedagens são guiados por dados diretos:
+            </p>
+            <ul class="space-y-4 mb-8">
+                <li class="flex items-start gap-3 mt-1 text-gray-700">
+                    <i class="ph-fill ph-chart-bar text-primary-500 text-xl flex-shrink-0 mt-0.5"></i>
+                    <span class="text-sm"><strong>Dados Oficiais:</strong> Utilizamos todos os registros e índices de criminalidade divulgados pelas secretarias de segurança e <strong>Polícias Civil e Militar</strong> locais ao longo da América Latina.</span>
+                </li>
+                <li class="flex items-start gap-3 mt-1 text-gray-700">
+                    <i class="ph-fill ph-magnifying-glass text-primary-500 text-xl flex-shrink-0 mt-0.5"></i>
+                    <span class="text-sm"><strong>Foco na Mulher:</strong> Filtramos dados específicos para violência contra a mulher, feminicídio e importunação sexual, localizando os bairros e cidades com menos denúncias ou ocorrências policiais contra viajantes sozinhas.</span>
+                </li>
+                <li class="flex items-start gap-3 mt-1 text-gray-700">
+                    <i class="ph-fill ph-check-circle text-primary-500 text-xl flex-shrink-0 mt-0.5"></i>
+                    <span class="text-sm"><strong>Resultados (Mapa & Hospedagens):</strong> Cidades muito seguras ficam verdes no nosso mapa de calor. As hospedagens listadas por nós têm sempre o "Selo Seguro", pois estão situadas explicitamente nos polos de criminalidade policial mais baixa de suas regiões.</span>
+                </li>
+            </ul>
+            <button onclick="closeModal()" class="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl shadow-lg transition-colors">
+                Entendi, explorar o mapa!
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
